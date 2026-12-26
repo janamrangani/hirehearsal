@@ -42,6 +42,19 @@ export async function POST(req: NextRequest) {
     }
 
     const supabase = getSupabaseServerClient();
+
+    // Stripe can send the same notice more than once. One payment gives one pack.
+    const { data: handled, error: handledErr } = await supabase
+      .from("payment_history")
+      .select("id")
+      .eq("stripe_session_id", session.id)
+      .maybeSingle();
+    if (handledErr) {
+      console.error("Webhook: failed to look up payment", session.id, handledErr);
+      return NextResponse.json({ error: "DB read failed." }, { status: 500 });
+    }
+    if (handled) return NextResponse.json({ received: true });
+
     const now = new Date();
     const packExpiresAt = new Date(now);
     packExpiresAt.setDate(packExpiresAt.getDate() + 30);
@@ -74,8 +87,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "DB update failed." }, { status: 500 });
     }
 
-    // Record payment history
-    await supabase.from("payment_history").insert({
+    // Record the payment, which also marks this notice as handled
+    const { error: historyErr } = await supabase.from("payment_history").insert({
       user_id: userId,
       stripe_session_id: session.id,
       stripe_customer_id: typeof session.customer === "string" ? session.customer : null,
@@ -83,6 +96,11 @@ export async function POST(req: NextRequest) {
       currency: session.currency ?? "usd",
       plan_granted: "pack",
     });
+    // 23505: the same notice, handled twice at once, already saved it.
+    if (historyErr && historyErr.code !== "23505") {
+      console.error("Webhook: failed to record payment", session.id, historyErr);
+      return NextResponse.json({ error: "DB update failed." }, { status: 500 });
+    }
 
     console.log(`Pack granted to user ${userId}, expires ${packExpiresAt.toISOString()}`);
   }

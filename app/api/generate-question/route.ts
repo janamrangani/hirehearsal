@@ -101,6 +101,16 @@ export async function POST(req: NextRequest) {
 
     if (insertError) throw insertError;
 
+    // Several interviews started at the same moment all pass the check above. This one is
+    // counted now, so check again and take the question back if others got there first.
+    if (count === 0) {
+      const late = await interviewLimit(supabase, owner.user_id, profile, sessionId);
+      if (late) {
+        await supabase.from("questions").delete().eq("id", question.id);
+        return NextResponse.json({ error: late.message }, { status: 403 });
+      }
+    }
+
     return NextResponse.json({
       question,
       signature: signText(sessionId, question.prompt_text),

@@ -4,6 +4,8 @@ Practice job interviews with Ash, an AI interviewer, by voice or on a video call
 
 **Live site: [hirehearsal.vercel.app](https://hirehearsal.vercel.app)**
 
+[![Tests](https://github.com/janamrangani/hirehearsal/actions/workflows/tests.yml/badge.svg)](https://github.com/janamrangani/hirehearsal/actions/workflows/tests.yml)
+
 ![The Hirehearsal home page, with Ash on a video call](docs/home.jpg)
 
 ## What it does
@@ -51,6 +53,22 @@ You need [Node.js](https://nodejs.org) and accounts with Supabase, OpenAI and St
 
 To test payments, use Stripe's test mode and send the `checkout.session.completed` event to `/api/webhook`.
 
+## Tests
+
+```bash
+npm test
+```
+
+The tests run the real server code against a real Postgres database, held in memory and built from `supabase/schema.sql`. Only the AI is pretend, so they need no keys and cost nothing. They cover:
+
+- **Plan limits**, including many interviews started at the same moment and interviews that fail to start
+- **Access**: nobody can read or change someone else's interviews, through the site or by going straight to the database
+- **Payments**: Stripe signatures, unpaid orders and repeated notices
+- **Interviews**: questions, follow-ups, scores, and what free users can see
+- **Smaller rules**: speaking tips, progress charts, passwords
+
+GitHub runs them and a full build (which checks the types) on every change.
+
 ## Where things are
 
 | Path | What's there |
@@ -64,6 +82,7 @@ To test payments, use Stripe's test mode and send the `checkout.session.complete
 | `lib/prompts.ts` | The instructions behind the questions and feedback |
 | `lib/ai.ts` | Every call to OpenAI |
 | `supabase/schema.sql` | The full database setup |
+| `tests` | Automatic tests |
 
 The other files in `supabase/` are updates for databases made before those features existed. A new database only needs `schema.sql`.
 
