@@ -1,6 +1,6 @@
 "use client";
 // app/session/[id]/page.tsx
-import { useState, useEffect, useRef } from "react";
+import { use, useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
@@ -160,9 +160,9 @@ async function authHeaders(): Promise<Record<string, string>> {
   };
 }
 
-export default function SessionPage({ params, searchParams }: { params: { id: string }; searchParams: { video?: string } }) {
-  const sessionId = params.id;
-  const video = searchParams.video === "1";
+export default function SessionPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ video?: string }> }) {
+  const { id: sessionId } = use(params);
+  const video = use(searchParams).video === "1";
 
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("loading");

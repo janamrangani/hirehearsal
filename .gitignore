@@ -16,3 +16,4 @@ next-env.d.ts
 # only for this computer
 .DS_Store
 .claude/
+AGENTS.md

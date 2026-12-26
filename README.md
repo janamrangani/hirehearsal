@@ -31,11 +31,11 @@ Each interview has up to 10 questions.
 
 ## Built with
 
-Next.js 14, React, TypeScript and Tailwind CSS. Supabase for accounts and data, OpenAI for questions, feedback and Ash's voice, Stripe for payments, and Vercel for hosting.
+Next.js 16, React 19, TypeScript and Tailwind CSS. Supabase for accounts and data, OpenAI for questions, feedback and Ash's voice, Stripe for payments, and Vercel for hosting.
 
 ## Run it on your computer
 
-You need [Node.js](https://nodejs.org) and accounts with Supabase, OpenAI and Stripe.
+You need [Node.js](https://nodejs.org) 22 or newer, and accounts with Supabase, OpenAI and Stripe.
 
 1. Install the packages:
    ```bash

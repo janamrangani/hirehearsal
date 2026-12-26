@@ -2,6 +2,9 @@
   "name": "hirehearsal",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -16,22 +19,22 @@
     "cmu-pronouncing-dictionary": "^3.0.0",
     "geist": "^1.10.0",
     "lucide-react": "^1.21.0",
-    "next": "14.2.5",
+    "next": "^16.5.3",
     "openai": "^6.44.0",
-    "pdfjs-dist": "^6.0.227",
-    "react": "^18.3.0",
-    "react-dom": "^18.3.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "stripe": "^16.0.0",
     "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
-    "@types/node": "^20.0.0",
-    "@types/react": "^18.3.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.3.4",
     "autoprefixer": "^10.5.0",
     "postcss": "^8.4.0",
     "tailwindcss": "^3.4.19",
     "typescript": "^5.5.0",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.11"
   }
 }

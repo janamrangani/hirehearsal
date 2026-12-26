@@ -1,6 +1,6 @@
 "use client";
 // app/review/[id]/page.tsx — Read-only session review
-import { useState, useEffect } from "react";
+import { use, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { forgetSession } from "@/lib/supabase-browser";
@@ -128,8 +128,8 @@ function QuestionReview({ q, index }: { q: QuestionWithData; index: number }) {
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 
-export default function ReviewPage({ params }: { params: { id: string } }) {
-  const sessionId = params.id;
+export default function ReviewPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id: sessionId } = use(params);
   const [session, setSession] = useState<SessionData | null>(null);
   const [questions, setQuestions] = useState<QuestionWithData[]>([]);
   const [loading, setLoading] = useState(true);

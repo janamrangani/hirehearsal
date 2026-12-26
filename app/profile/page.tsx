@@ -32,7 +32,7 @@ const PLAN_NAMES: Record<string, string> = { admin: "Admin", pack: "Interview Pa
 async function extractTextFromPDF(file: File): Promise<string> {
   const arrayBuffer = await file.arrayBuffer();
   const pdfjsLib = await import("pdfjs-dist");
-  pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+  pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
 
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
   const texts: string[] = [];
