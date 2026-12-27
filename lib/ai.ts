@@ -1,6 +1,9 @@
 // lib/ai.ts: every call to OpenAI goes through here.
 import OpenAI from "openai";
 
+/** Writes the questions, follow-ups and feedback. */
+export const TEXT_MODEL = "gpt-6-luna";
+
 let _openai: OpenAI | null = null;
 function getClient() {
   if (!_openai) _openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -12,7 +15,7 @@ export async function askAI(
   options?: { model?: string; maxTokens?: number }
 ): Promise<string> {
   const response = await getClient().chat.completions.create({
-    model: options?.model ?? "gpt-6-luna",
+    model: options?.model ?? TEXT_MODEL,
     // No reasoning tokens, so the whole limit below goes to the visible answer
     reasoning_effort: "none",
     max_completion_tokens: options?.maxTokens ?? 600,

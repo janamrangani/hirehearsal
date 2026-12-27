@@ -67,7 +67,31 @@ The tests run the real server code against a real Postgres database, held in mem
 - **Interviews**: questions, follow-ups, scores, and what free users can see
 - **Smaller rules**: speaking tips, progress charts, passwords
 
+They also check the maths behind the scoring check below.
+
 GitHub runs them and a full build (which checks the types) on every change.
+
+## How good is the AI's scoring?
+
+I scored 78 sample answers by hand, before seeing any AI score, and compared mine with the AI's. The last 30 are a fair test, because the prompt was finished before I scored them.
+
+| On the 30 fresh answers | AI | Giving everyone the average score |
+|---|---|---|
+| Of two answers to one question, picks the one I preferred | **30 of 30** | none |
+| Agreement beyond luck (weighted kappa) | **0.79** | 0 |
+| Average gap, out of 10 | 1.7 points | 2.8 points |
+| Within 1 point of me | 40% | 23% |
+
+- **It's good at telling better answers from worse ones.** Over all 78 it put them in my order 70 times out of 74. I added this measure after seeing the results, and the answers were written to differ in quality, which makes it easier.
+- **Its exact scores are too strict.** It averaged 1.4 points below me on the fresh answers, and almost never gives a 9 or 10.
+- **Telling it what each score means helped.** Within 1 point went from 27% to 40% on the fresh answers.
+- **It's steady.** Asked 3 times, its scores for the same answer never moved by more than 1 point.
+- **It wasn't fooled** by a sample answer that told it to give a 10.
+
+It's a small check. The answers were written by an AI, and only one person scored them. The [full results](evals/RESULTS.md) have the details and the biggest disagreements.
+
+- `npm run eval:score` opens the page for scoring answers by hand.
+- `npm run eval` has the AI score them and writes the results. It needs an OpenAI key. Replies are saved, so running it again costs nothing.
 
 ## Where things are
 
@@ -83,6 +107,7 @@ GitHub runs them and a full build (which checks the types) on every change.
 | `lib/ai.ts` | Every call to OpenAI |
 | `supabase/schema.sql` | The full database setup |
 | `tests` | Automatic tests |
+| `evals` | The scoring check: sample answers, scores and results |
 
 The other files in `supabase/` are updates for databases made before those features existed. A new database only needs `schema.sql`.
 

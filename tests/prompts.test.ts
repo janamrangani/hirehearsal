@@ -27,6 +27,7 @@ describe("instructions to the AI", () => {
     expect(prompt("behavioral")).toContain("Ownership:");
     expect(prompt("technical")).toContain("Accuracy:");
     expect(prompt("coding")).toContain("Correctness:");
+    expect(prompt("coding")).toContain("- 9-10, excellent:");
   });
 
   it("numbers follow-up rounds from 1", () => {

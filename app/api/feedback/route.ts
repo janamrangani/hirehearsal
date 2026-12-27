@@ -1,6 +1,7 @@
 // app/api/feedback/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { askAI } from "@/lib/ai";
+import { readFeedback } from "@/lib/feedback";
 import { buildFeedbackPrompt, QUESTION_TYPES } from "@/lib/prompts";
 import { denyUnlessSessionOwner, hasPaidAccess } from "@/lib/auth";
 import { getSupabaseServerClient } from "@/lib/supabase";
@@ -52,13 +53,7 @@ export async function POST(req: NextRequest) {
     const prompt = buildFeedbackPrompt(company, type, question, answerExchange, sessionData?.job_description);
     const raw = await askAI(prompt, { maxTokens: 400 });
 
-    let parsed;
-    try {
-      parsed = JSON.parse(raw.trim());
-    } catch {
-      const match = raw.match(/\{[\s\S]*\}/);
-      parsed = match ? JSON.parse(match[0]) : { score: null, strengths: "", gaps: raw };
-    }
+    const { score, strengths, gaps } = readFeedback(raw);
 
     // Always persist the full feedback. Free users see only the score in the response.
     const { data: feedback, error: insertError } = await supabase
@@ -66,9 +61,9 @@ export async function POST(req: NextRequest) {
       .insert({
         session_id: sessionId,
         question_id: questionId,
-        score: parsed.score,
-        strengths_text: parsed.strengths ?? null,
-        gaps_text: parsed.gaps ?? null,
+        score,
+        strengths_text: strengths,
+        gaps_text: gaps,
       })
       .select()
       .single();

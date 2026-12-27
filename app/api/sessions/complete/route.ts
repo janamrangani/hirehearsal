@@ -1,5 +1,6 @@
 // app/api/sessions/complete/route.ts
 import { NextRequest, NextResponse } from "next/server";
+import { activeSeconds } from "@/lib/duration";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
 export async function POST(req: NextRequest) {
@@ -18,31 +19,37 @@ export async function POST(req: NextRequest) {
 
     const completedAt = new Date().toISOString();
 
-    // Count questions answered in this session
-    const { count: qCount } = await supabase
-      .from("questions")
-      .select("id", { count: "exact", head: true })
-      .eq("session_id", sessionId);
-
-    // Fetch started_at to compute duration
-    const { data: sessionRow } = await supabase
+    const { data: session } = await supabase
       .from("sessions")
-      .select("started_at")
+      .select("id")
       .eq("id", sessionId)
       .eq("user_id", user.id)
-      .single();
+      .maybeSingle();
+    if (!session) {
+      return NextResponse.json({ error: "Session not found." }, { status: 404 });
+    }
 
-    const durationSeconds = sessionRow?.started_at
-      ? Math.round((Date.now() - new Date(sessionRow.started_at).getTime()) / 1000)
-      : null;
+    const { data: questions } = await supabase.from("questions").select("id").eq("session_id", sessionId);
+    const questionIds = (questions ?? []).map((q) => q.id);
+
+    // When the first question, each answer and each score came in
+    const [{ data: usage }, { data: answers }, { data: scores }] = await Promise.all([
+      supabase.from("interview_usage").select("started_at").eq("session_id", sessionId).maybeSingle(),
+      supabase.from("answers").select("created_at").in("question_id", questionIds),
+      supabase.from("feedback").select("created_at").eq("session_id", sessionId),
+    ]);
+    const times = [
+      ...(usage ? [usage.started_at] : []),
+      ...[...(answers ?? []), ...(scores ?? [])].map((row) => row.created_at),
+    ];
 
     await supabase
       .from("sessions")
       .update({
         status: "completed",
         completed_at: completedAt,
-        question_count: qCount ?? 0,
-        duration_seconds: durationSeconds,
+        question_count: questionIds.length,
+        duration_seconds: activeSeconds(times),
       })
       .eq("id", sessionId)
       .eq("user_id", user.id);

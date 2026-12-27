@@ -10,6 +10,7 @@ vi.mock("@/lib/supabase", () => ({ getSupabaseServerClient: () => db.client() })
 
 import { POST as openInterview } from "@/app/api/sessions/route";
 import { POST as deleteInterview } from "@/app/api/sessions/delete/route";
+import { POST as finishInterview } from "@/app/api/sessions/complete/route";
 import { POST as askQuestion } from "@/app/api/generate-question/route";
 import { POST as answerQuestion } from "@/app/api/follow-up/route";
 import { POST as scoreAnswer } from "@/app/api/feedback/route";
@@ -116,6 +117,22 @@ describe("interview limits", () => {
   });
 });
 
+describe("finishing an interview", () => {
+  it("saves the time spent, not the time it was left open", async () => {
+    const user = await db.addUser();
+    const id = await db.addInterview(user);
+    const question = await db.addQuestion(id);
+    await db.pg.query("update sessions set started_at = now() - interval '1 day' where id = $1", [id]);
+    await db.pg.query("update interview_usage set started_at = now() - interval '3 minutes' where session_id = $1", [id]);
+    await db.pg.query("insert into answers (question_id, user_answer_text) values ($1, 'x')", [question]);
+    expect((await finishInterview(post({ sessionId: id, accessToken: user }))).status).toBe(200);
+    const saved = await db.one<any>("select status, question_count, duration_seconds from sessions where id = $1", [id]);
+    expect(saved).toMatchObject({ status: "completed", question_count: 1 });
+    expect(saved.duration_seconds).toBeGreaterThanOrEqual(179);
+    expect(saved.duration_seconds).toBeLessThan(200);
+  });
+});
+
 describe("other people's interviews", () => {
   it("can't be used, scored or read", async () => {
     const owner = await db.addUser("pack");
@@ -127,6 +144,7 @@ describe("other people's interviews", () => {
     expect((await answerQuestion(post({ sessionId: id, questionId, userAnswer: "x", followUpCount: 0 }, stranger))).status).toBe(404);
     expect((await scoreAnswer(post({ sessionId: id, questionId, type: "technical" }, stranger))).status).toBe(404);
     expect((await review(get(`sessionId=${id}`, stranger))).status).toBe(404);
+    expect((await finishInterview(post({ sessionId: id, accessToken: stranger }))).status).toBe(404);
     await deleteInterview(post({ sessionId: id, accessToken: stranger }));
     expect(await db.count("sessions", "id = $1", [id])).toBe(1);
   });

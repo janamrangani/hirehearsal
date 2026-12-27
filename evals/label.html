@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Score the answers</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { background: #07090d; color: #f4f7fc; font: 16px/1.6 system-ui, sans-serif; padding-bottom: 210px }
+  main, .bar > div { max-width: 760px; margin: auto; padding: 0 20px }
+  header { display: flex; justify-content: space-between; gap: 16px; padding: 28px 0 12px; color: #98a5bb; font-size: 14px }
+  progress { width: 100%; height: 6px; appearance: none; border: 0; display: block }
+  progress::-webkit-progress-bar { background: #1c212b; border-radius: 3px }
+  progress::-webkit-progress-value { background: #4d9bff; border-radius: 3px }
+  h1 { font-size: 23px; line-height: 1.35; font-weight: 600; margin: 32px 0 20px; text-wrap: pretty }
+  h2 { font-size: 14px; font-weight: 500; color: #4d9bff; margin-bottom: 6px }
+  .card { background: #11141b; border: 1px solid #222836; border-radius: 16px; padding: 22px 24px; margin-bottom: 14px }
+  .hint { color: #b4bfd1; font-size: 15px } .hint ul { padding-left: 20px }
+  .turn { white-space: pre-wrap; overflow-wrap: anywhere } .turn + h2 { margin-top: 20px }
+  .code { font: 14px/1.6 ui-monospace, Menlo, monospace; white-space: pre; overflow-x: auto }
+  .bar { position: fixed; inset: auto 0 0; background: #0c0f15; border-top: 1px solid #222836; padding: 16px 0 }
+  .scores { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px }
+  button { font: inherit; color: inherit; background: #1a1f2a; border: 1px solid #2b3345; border-radius: 10px; min-height: 46px; cursor: pointer }
+  button:hover:not(:disabled) { border-color: #4d9bff } button:disabled { opacity: .4; cursor: default }
+  button[aria-pressed=true] { background: #2468e8; border-color: #4d9bff }
+  :focus-visible { outline: 2px solid #4d9bff; outline-offset: 2px }
+  .words { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; color: #98a5bb; font-size: 13px; line-height: 1.3; margin: 6px 0 12px }
+  nav { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+  nav button { padding: 0 18px } #note { color: #98a5bb; font-size: 14px; text-align: center }
+  @media (max-width: 560px) { nav { margin-top: 12px } .scores { grid-template-columns: repeat(5, 1fr) } .words { display: none } body { padding-bottom: 240px } h1 { font-size: 20px } }
+</style>
+<main>
+  <header><span id="where"></span><span id="count"></span></header>
+  <progress id="progress" max="1" value="0" aria-label="Answers scored"></progress>
+  <h1 id="question"></h1>
+  <section class="card hint"><h2>A good answer covers</h2><ul id="look"></ul></section>
+  <section class="card" id="answer"></section>
+  <section class="card hint"><h2>What each score means</h2><ul id="means"></ul></section>
+</main>
+<div class="bar"><div>
+  <div class="scores" id="scores" role="group" aria-label="Your score out of 10"></div>
+  <div class="words" id="scale"></div>
+  <nav><button id="back">Back</button><span id="note" role="status"></span><button id="next">Next</button></nav>
+</div></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const make = (tag, text, className = "") => Object.assign(document.createElement(tag), { textContent: text, className });
+let list = [], scores = {}, locked = [], at = 0, saving = false;
+
+for (let n = 1; n <= 10; n++) {
+  const b = make("button", n);
+  b.onclick = () => score(n);
+  $("scores").append(b);
+}
+
+function show(note) {
+  const { s, a, i } = list[at], done = list.filter((x) => x.a.id in scores).length, fixed = locked.includes(a.id);
+  $("where").textContent = `${s.type[0].toUpperCase() + s.type.slice(1)}, ${s.role} at ${s.company}`;
+  $("count").textContent = `${done} of ${list.length} scored`;
+  $("progress").value = done / list.length;
+  $("question").textContent = s.question;
+  $("look").replaceChildren(...s.lookFor.map((t) => make("li", t)));
+  $("answer").replaceChildren(...a.turns.flatMap((t, k) => [
+    make("h2", k % 2 ? "Follow-up question" : k ? "Answer to the follow-up" : `Answer ${i + 1} of ${s.answers.length}`),
+    make("div", t, "turn" + (s.type === "coding" && /[{:]\n/.test(t) ? " code" : "")),
+  ]));
+  [...$("scores").children].forEach((b, k) => { b.ariaPressed = scores[a.id] === k + 1; b.disabled = fixed; });
+  $("back").disabled = at === 0;
+  $("next").disabled = at === list.length - 1;
+  $("note").textContent = note ?? (fixed ? "Locked, because the AI has scored this one." :
+    done === list.length ? "All done. Tell Claude you've finished." : "Click a score. It saves by itself.");
+}
+
+function go(to) {
+  if (to < 0 || to >= list.length) return;
+  at = to; show(); scrollTo(0, 0);
+}
+
+async function score(n) {
+  if (saving || locked.includes(list[at].a.id)) return;
+  saving = true;
+  const { id } = list[at].a;
+  try {
+    const r = await fetch("/score", { method: "POST", body: JSON.stringify({ id, score: n }) });
+    if (!r.ok) throw Error((await r.json()).error);
+    const first = !(id in scores);
+    scores[id] = n; show("Saved");
+    // A changed score stays put, so you can check it.
+    if (first) { await new Promise((r) => setTimeout(r, 250)); if (list[at].a.id === id) go(at + 1); }
+  } catch (e) { show(e instanceof TypeError ? "Not saved. The scoring page's program has stopped." : e.message); }
+  saving = false;
+}
+
+$("back").onclick = () => go(at - 1);
+$("next").onclick = () => go(at + 1);
+onkeydown = (e) => { if (e.key === "ArrowLeft") go(at - 1); if (e.key === "ArrowRight") go(at + 1); };
+
+fetch("/data").then((r) => r.json()).then((d) => {
+  ({ scores, locked } = d);
+  // Only the newest round. Earlier ones are finished.
+  const round = Math.max(...d.samples.map((s) => s.round));
+  $("scale").replaceChildren(...d.scale.map((x) => { const e = make("span", x.name); e.title = x.means; return e; }));
+  $("means").replaceChildren(...d.scale.map((x) => make("li", `${x.from}–${x.to}, ${x.name}: ${x.means}`)));
+  list = d.samples.filter((s) => s.round === round).flatMap((s) => s.answers.map((a, i) => ({ s, a, i })));
+  const next = list.findIndex((x) => !(x.a.id in scores));
+  go(next < 0 ? 0 : next);
+});
+</script>
+</html>

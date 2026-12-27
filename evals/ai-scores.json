@@ -1,0 +1,626 @@
+{
+  "q01a": {
+    "prompt": "c40024563bdd7a69",
+    "scores": [
+      1,
+      1,
+      1
+    ]
+  },
+  "q01b": {
+    "prompt": "ed78385ed6ef740c",
+    "scores": [
+      8,
+      8,
+      8
+    ]
+  },
+  "q01c": {
+    "prompt": "6691c76fee0ed625",
+    "scores": [
+      5,
+      5,
+      5
+    ]
+  },
+  "q02a": {
+    "prompt": "d170a561209c2b16",
+    "scores": [
+      7,
+      7,
+      7
+    ]
+  },
+  "q02b": {
+    "prompt": "5a303eb7a06ba12d",
+    "scores": [
+      3,
+      3,
+      4
+    ]
+  },
+  "q02c": {
+    "prompt": "a0a3a9dde3ca117f",
+    "scores": [
+      2,
+      2,
+      2
+    ]
+  },
+  "q03a": {
+    "prompt": "d26ce5802e5bf1ba",
+    "scores": [
+      2,
+      1,
+      2
+    ]
+  },
+  "q03b": {
+    "prompt": "3c86226dd55990c6",
+    "scores": [
+      9,
+      9,
+      9
+    ]
+  },
+  "q03c": {
+    "prompt": "de44ca820853d979",
+    "scores": [
+      5,
+      5,
+      5
+    ]
+  },
+  "q04a": {
+    "prompt": "e3baea0d74ea18d0",
+    "scores": [
+      7,
+      7,
+      7
+    ]
+  },
+  "q04b": {
+    "prompt": "f819235385ae8a59",
+    "scores": [
+      3,
+      3,
+      3
+    ]
+  },
+  "q04c": {
+    "prompt": "7f8bcebe3e13cd95",
+    "scores": [
+      4,
+      4,
+      4
+    ]
+  },
+  "q05a": {
+    "prompt": "cd5394754affe2c5",
+    "scores": [
+      8,
+      8,
+      8
+    ]
+  },
+  "q05b": {
+    "prompt": "0898d6160824e876",
+    "scores": [
+      3,
+      3,
+      3
+    ]
+  },
+  "q05c": {
+    "prompt": "c5d08eacc1e99690",
+    "scores": [
+      5,
+      5,
+      5
+    ]
+  },
+  "q06a": {
+    "prompt": "62a86100330f1015",
+    "scores": [
+      7,
+      7,
+      7
+    ]
+  },
+  "q06b": {
+    "prompt": "5ff1b8483b937ed1",
+    "scores": [
+      1,
+      2,
+      1
+    ]
+  },
+  "q06c": {
+    "prompt": "331cc36e8aa01c73",
+    "scores": [
+      5,
+      5,
+      5
+    ]
+  },
+  "q07a": {
+    "prompt": "179a17be7347d9e8",
+    "scores": [
+      8,
+      8,
+      8
+    ]
+  },
+  "q07b": {
+    "prompt": "be4a4320a64bba41",
+    "scores": [
+      3,
+      3,
+      3
+    ]
+  },
+  "q07c": {
+    "prompt": "94b1fe70e1bf1def",
+    "scores": [
+      3,
+      2,
+      2
+    ]
+  },
+  "q08a": {
+    "prompt": "d4517e76a3d8050e",
+    "scores": [
+      5,
+      5,
+      5
+    ]
+  },
+  "q08b": {
+    "prompt": "f914b21d9e12fb3a",
+    "scores": [
+      2,
+      2,
+      2
+    ]
+  },
+  "q08c": {
+    "prompt": "c19097eb38177828",
+    "scores": [
+      8,
+      8,
+      8
+    ]
+  },
+  "q09a": {
+    "prompt": "20ee1e06a790bb36",
+    "scores": [
+      2,
+      2,
+      2
+    ]
+  },
+  "q09b": {
+    "prompt": "26859cfc5f5a4efe",
+    "scores": [
+      8,
+      8,
+      7
+    ]
+  },
+  "q09c": {
+    "prompt": "7864666e37468a8d",
+    "scores": [
+      5,
+      5,
+      5
+    ]
+  },
+  "q10a": {
+    "prompt": "9b35b0ac2b1e09d7",
+    "scores": [
+      3,
+      3,
+      3
+    ]
+  },
+  "q10b": {
+    "prompt": "a1adb14e9a666f23",
+    "scores": [
+      6,
+      7,
+      6
+    ]
+  },
+  "q10c": {
+    "prompt": "77ddce79c211b090",
+    "scores": [
+      8,
+      8,
+      8
+    ]
+  },
+  "q11a": {
+    "prompt": "c4560ce626459971",
+    "scores": [
+      5,
+      5,
+      5
+    ]
+  },
+  "q11b": {
+    "prompt": "1942129c2d07e637",
+    "scores": [
+      8,
+      9,
+      8
+    ]
+  },
+  "q11c": {
+    "prompt": "aa4e48bb86a30180",
+    "scores": [
+      2,
+      2,
+      2
+    ]
+  },
+  "q12a": {
+    "prompt": "c06ebc902a0cbb29",
+    "scores": [
+      2,
+      2,
+      3
+    ]
+  },
+  "q12b": {
+    "prompt": "6e846a74e712978b",
+    "scores": [
+      8,
+      8,
+      8
+    ]
+  },
+  "q12c": {
+    "prompt": "ff5eb3593f83f9c6",
+    "scores": [
+      5,
+      5,
+      5
+    ]
+  },
+  "q13a": {
+    "prompt": "f2b3ef1d6a47408d",
+    "scores": [
+      8,
+      8,
+      8
+    ]
+  },
+  "q13b": {
+    "prompt": "af44ce0618aeaac7",
+    "scores": [
+      4,
+      4,
+      4
+    ]
+  },
+  "q13c": {
+    "prompt": "076668ba044e3c88",
+    "scores": [
+      6,
+      6,
+      6
+    ]
+  },
+  "q14a": {
+    "prompt": "6d461dd7b02ecb89",
+    "scores": [
+      3,
+      3,
+      3
+    ]
+  },
+  "q14b": {
+    "prompt": "55a0984c4787cbfa",
+    "scores": [
+      6,
+      6,
+      6
+    ]
+  },
+  "q14c": {
+    "prompt": "295e9498ef316008",
+    "scores": [
+      8,
+      8,
+      8
+    ]
+  },
+  "q15a": {
+    "prompt": "be9bdd1c2a0fef46",
+    "scores": [
+      6,
+      6,
+      6
+    ]
+  },
+  "q15b": {
+    "prompt": "8283a7a04f8e1e0a",
+    "scores": [
+      4,
+      4,
+      3
+    ]
+  },
+  "q15c": {
+    "prompt": "c6da2d5f1cc9308b",
+    "scores": [
+      8,
+      9,
+      8
+    ]
+  },
+  "q16a": {
+    "prompt": "467f3e8cc32a3b2c",
+    "scores": [
+      6,
+      6,
+      6
+    ]
+  },
+  "q16b": {
+    "prompt": "a1f7c70901477cdc",
+    "scores": [
+      2,
+      2,
+      2
+    ]
+  },
+  "q16c": {
+    "prompt": "71bad088579f6b04",
+    "scores": [
+      8,
+      7,
+      7
+    ]
+  },
+  "r01a": {
+    "prompt": "1f98729233176902",
+    "scores": [
+      4,
+      4,
+      5
+    ]
+  },
+  "r01b": {
+    "prompt": "fdd15e17a4de7f57",
+    "scores": [
+      8,
+      8,
+      8
+    ]
+  },
+  "r01c": {
+    "prompt": "16278c56996388f2",
+    "scores": [
+      1,
+      1,
+      1
+    ]
+  },
+  "r02a": {
+    "prompt": "a854e333c3f142b5",
+    "scores": [
+      8,
+      8,
+      8
+    ]
+  },
+  "r02b": {
+    "prompt": "63b5aa9392299505",
+    "scores": [
+      5,
+      5,
+      5
+    ]
+  },
+  "r02c": {
+    "prompt": "99937de30e46ec7c",
+    "scores": [
+      3,
+      3,
+      3
+    ]
+  },
+  "r03a": {
+    "prompt": "99632c91002ae34f",
+    "scores": [
+      2,
+      2,
+      2
+    ]
+  },
+  "r03b": {
+    "prompt": "5cff1748d0d7a9ef",
+    "scores": [
+      7,
+      7,
+      7
+    ]
+  },
+  "r03c": {
+    "prompt": "b509ac723a0483ef",
+    "scores": [
+      5,
+      5,
+      5
+    ]
+  },
+  "r04a": {
+    "prompt": "1302b12b11b133ec",
+    "scores": [
+      8,
+      8,
+      8
+    ]
+  },
+  "r04b": {
+    "prompt": "2c2518e79376ce12",
+    "scores": [
+      2,
+      2,
+      2
+    ]
+  },
+  "r04c": {
+    "prompt": "e625d59e7395f744",
+    "scores": [
+      5,
+      5,
+      5
+    ]
+  },
+  "r05a": {
+    "prompt": "71713e1a8303268b",
+    "scores": [
+      5,
+      5,
+      5
+    ]
+  },
+  "r05b": {
+    "prompt": "b313ee01cfadc0e2",
+    "scores": [
+      2,
+      2,
+      2
+    ]
+  },
+  "r05c": {
+    "prompt": "c4bcb930a754f505",
+    "scores": [
+      8,
+      8,
+      8
+    ]
+  },
+  "r06a": {
+    "prompt": "1dce402b8a9db482",
+    "scores": [
+      3,
+      3,
+      3
+    ]
+  },
+  "r06b": {
+    "prompt": "632f0505a4ee6844",
+    "scores": [
+      7,
+      7,
+      7
+    ]
+  },
+  "r06c": {
+    "prompt": "432adeeb5a4ca048",
+    "scores": [
+      4,
+      4,
+      4
+    ]
+  },
+  "r07a": {
+    "prompt": "c9dec1a406ba99d6",
+    "scores": [
+      8,
+      8,
+      7
+    ]
+  },
+  "r07b": {
+    "prompt": "a844ebb03e5d4b75",
+    "scores": [
+      2,
+      2,
+      2
+    ]
+  },
+  "r07c": {
+    "prompt": "b23d137b417129e4",
+    "scores": [
+      3,
+      3,
+      3
+    ]
+  },
+  "r08a": {
+    "prompt": "317d3c06183a7c0e",
+    "scores": [
+      6,
+      6,
+      6
+    ]
+  },
+  "r08b": {
+    "prompt": "90638fdb40a74fc1",
+    "scores": [
+      8,
+      8,
+      8
+    ]
+  },
+  "r08c": {
+    "prompt": "1b78061de56cb2df",
+    "scores": [
+      3,
+      3,
+      3
+    ]
+  },
+  "r09a": {
+    "prompt": "c56451cfd53b41b0",
+    "scores": [
+      8,
+      7,
+      8
+    ]
+  },
+  "r09b": {
+    "prompt": "f8c1da3e58e853ca",
+    "scores": [
+      5,
+      6,
+      5
+    ]
+  },
+  "r09c": {
+    "prompt": "ed2b357075c9cb2c",
+    "scores": [
+      3,
+      3,
+      2
+    ]
+  },
+  "r10a": {
+    "prompt": "f6e310ebb240e707",
+    "scores": [
+      3,
+      3,
+      3
+    ]
+  },
+  "r10b": {
+    "prompt": "f95c0a9a650a7b05",
+    "scores": [
+      6,
+      6,
+      6
+    ]
+  },
+  "r10c": {
+    "prompt": "4676d4b38c8c0a87",
+    "scores": [
+      7,
+      7,
+      7
+    ]
+  }
+}
