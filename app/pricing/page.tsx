@@ -105,6 +105,7 @@ const packFeatures = [
   "Questions based on your resume",
   "What was strong and what to improve, for every answer",
   "Up to 2 follow-ups per question",
+  "Ash comes back to your weak spots in later interviews",
   "All 7 Countdown Kit documents",
 ];
 

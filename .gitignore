@@ -17,3 +17,6 @@ next-env.d.ts
 .DS_Store
 .claude/
 AGENTS.md
+
+# saved replies, to avoid paying twice
+evals/.cache/

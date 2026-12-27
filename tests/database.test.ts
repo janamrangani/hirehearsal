@@ -45,6 +45,17 @@ describe("database rules", () => {
     await expect(db.asUser(me, "select email from waitlist")).rejects.toThrow(/permission denied/);
   });
 
+  it("won't let users read or search anyone's weak spots", async () => {
+    await expect(db.asUser(other, "select gaps_text from weak_spots")).rejects.toThrow(/permission denied/);
+    await expect(
+      db.asUser(other, "select * from match_weak_spots($1, 'technical', $1, null, 0)", [other])
+    ).rejects.toThrow(/permission denied/);
+  });
+
+  it("gets the same weak-spot setup from schema.sql and from the update", () => {
+    expect(readSql("schema.sql")).toContain(readSql("weak-spots.sql").split("\n").slice(2).join("\n"));
+  });
+
   it("only accepts scores from 1 to 10", async () => {
     await expect(db.pg.query("update feedback set score = 11")).rejects.toThrow(/check constraint/);
   });
@@ -60,7 +71,7 @@ describe("database rules", () => {
 
   it("can be set up again without losing or double counting anything", async () => {
     const before = [await db.count("interview_usage"), await db.count("companies"), await db.count("questions")];
-    for (const file of ["schema.sql", "interview-usage.sql", "speaking-feedback.sql", "follow-up-questions.sql"]) {
+    for (const file of ["schema.sql", "interview-usage.sql", "speaking-feedback.sql", "follow-up-questions.sql", "weak-spots.sql"]) {
       await db.pg.exec(readSql(file));
     }
     expect([await db.count("interview_usage"), await db.count("companies"), await db.count("questions")]).toEqual(before);

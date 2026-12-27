@@ -4,8 +4,9 @@ import { createDatabase, type Database } from "./helpers/database";
 import { get, post } from "./helpers/request";
 
 const askAI = vi.hoisted(() => vi.fn<(prompt: string) => Promise<string>>());
+const embed = vi.hoisted(() => vi.fn<(text: string) => Promise<number[]>>());
 let db: Database;
-vi.mock("@/lib/ai", () => ({ askAI }));
+vi.mock("@/lib/ai", () => ({ askAI, embed }));
 vi.mock("@/lib/supabase", () => ({ getSupabaseServerClient: () => db.client() }));
 
 import { POST as openInterview } from "@/app/api/sessions/route";
@@ -16,11 +17,21 @@ import { POST as answerQuestion } from "@/app/api/follow-up/route";
 import { POST as scoreAnswer } from "@/app/api/feedback/route";
 import { GET as review } from "@/app/api/review/route";
 
+// A pretend sense of meaning: texts are close when they share these topics.
+const TOPICS = ["database", "design", "sales"];
+const meaning = (text: string) => {
+  const list = Array<number>(512).fill(0);
+  TOPICS.forEach((topic, i) => { list[i] = text.toLowerCase().includes(topic) ? 1 : 0; });
+  list[511] = 0.1;
+  return list;
+};
+
 const GOOD_FEEDBACK = '{"score": 7, "strengths": "Clear.", "gaps": "Add numbers."}';
 
 beforeAll(async () => { db = await createDatabase(); });
 beforeEach(() => {
   askAI.mockReset().mockResolvedValue("How would you design a queue?");
+  embed.mockReset().mockImplementation(async (text) => meaning(text));
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -220,5 +231,96 @@ describe("paid features", () => {
     askAI.mockResolvedValue("Here you go:\n```json\n" + GOOD_FEEDBACK + "\n```");
     const { score } = await questionFor("pack");
     expect((await (await score()).json()).feedback.score).toBe(7);
+  });
+});
+
+describe("weak-spot memory", () => {
+  /** An interview with one answer the AI scored. */
+  async function answered(user: string, gaps: string, score = 4, type = "technical") {
+    const sessionId = await db.addInterview(user);
+    const questionId = await db.addQuestion(sessionId);
+    await db.pg.query("update questions set type = $2 where id = $1", [questionId, type]);
+    askAI.mockResolvedValue(JSON.stringify({ score, strengths: "Fine.", gaps }));
+    const response = await scoreAnswer(post({ sessionId, questionId, companyId: db.companyId, type, question: "Old question?", answerExchange: "A" }, user));
+    expect(response.status).toBe(200);
+    askAI.mockResolvedValue("A new question?");
+    return { sessionId, questionId };
+  }
+  const remembered = (user: string) => db.count("weak_spots", "user_id = $1", [user]);
+
+  /** The second question of a new interview, which is when Ash comes back to something. */
+  async function secondQuestion(user: string, job: string, type = "technical") {
+    const { session } = await (await open(user, { jobDescription: job })).json();
+    const first = await (await ask(user, session.id, { type })).json();
+    expect(first.comesBackTo).toBeNull();
+    askAI.mockClear();
+    const response = await ask(user, session.id, { type, previousQuestions: ["one"] });
+    expect(response.status).toBe(200);
+    return { ...(await response.json()), prompt: askAI.mock.calls[0][0] };
+  }
+
+  it("remembers weak answers and not strong ones", async () => {
+    const user = await db.addUser("pack");
+    await answered(user, "Explain database locks.", 6);
+    await answered(user, "Nothing much.", 7);
+    expect(await remembered(user)).toBe(1);
+  });
+
+  it("comes back to the weak spot that fits the job, once", async () => {
+    const user = await db.addUser("pack");
+    await answered(user, "Explain sales targets.");
+    await answered(user, "Explain database locks.");
+    await answered(user, "Explain design choices.");
+
+    const again = await secondQuestion(user, "You will run our database.");
+    expect(again.comesBackTo).toBe("Stripe");
+    expect(again.prompt).toContain("What was missing: Explain database locks.");
+    expect(again.prompt).not.toContain("sales targets");
+
+    const later = await secondQuestion(user, "You will run our database.");
+    expect(later.comesBackTo).toBeNull();
+    expect(later.prompt).not.toContain("<weak_answer>");
+  });
+
+  it("stays quiet when nothing fits the job or the type of question", async () => {
+    const user = await db.addUser("pack");
+    await answered(user, "Explain database locks.");
+    expect((await secondQuestion(user, "You will lead sales.")).comesBackTo).toBeNull();
+    expect((await secondQuestion(user, "You will run our database.", "behavioral")).comesBackTo).toBeNull();
+  });
+
+  it("never uses someone else's weak spots, or ones from the same interview", async () => {
+    await answered(await db.addUser("pack"), "Explain database locks.");
+    const user = await db.addUser("pack");
+    const { sessionId } = await answered(user, "Explain database locks.");
+    await db.pg.query("update sessions set job_description = 'Run our database' where id = $1", [sessionId]);
+    expect((await (await ask(user, sessionId)).json()).comesBackTo).toBeNull();
+  });
+
+  it("is part of the pack", async () => {
+    const user = await db.addUser();
+    await answered(user, "Explain database locks.");
+    const id = await db.addInterview(user);
+    await db.pg.query("update sessions set job_description = 'Run our database' where id = $1", [id]);
+    await db.addQuestion(id);
+    embed.mockClear();
+    expect((await (await ask(user, id)).json()).comesBackTo).toBeNull();
+    expect(embed).not.toHaveBeenCalled();
+  });
+
+  it("forgets when the interview is deleted", async () => {
+    const user = await db.addUser("pack");
+    const { sessionId } = await answered(user, "Explain database locks.");
+    await deleteInterview(post({ sessionId, accessToken: user }));
+    expect(await remembered(user)).toBe(0);
+  });
+
+  it("never gets in the way when it breaks", async () => {
+    const user = await db.addUser("pack");
+    await answered(user, "Explain database locks.");
+    embed.mockRejectedValue(new Error("down"));
+    await answered(user, "Explain database indexes.");
+    expect(await remembered(user)).toBe(1);
+    expect((await secondQuestion(user, "You will run our database.")).comesBackTo).toBeNull();
   });
 });

@@ -2,8 +2,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { askAI } from "@/lib/ai";
 import { buildQuestionGenPrompt, QUESTION_TYPES } from "@/lib/prompts";
-import { denyUnlessSessionOwner } from "@/lib/auth";
+import { denyUnlessSessionOwner, hasPaidAccess } from "@/lib/auth";
 import { interviewLimit } from "@/lib/limits";
+import { findWeakSpot, markAskedAgain } from "@/lib/memory";
 import { pronounce } from "@/lib/pronounce";
 import { signText } from "@/lib/signed-text";
 import { getSupabaseServerClient } from "@/lib/supabase";
@@ -77,13 +78,27 @@ export async function POST(req: NextRequest) {
       .limit(1)
       .maybeSingle();
 
+    // Every second question comes back to an old weak spot, if one fits this job.
+    const weakSpot =
+      hasPaidAccess(profile) && count % 2 === 1
+        ? await findWeakSpot(supabase, {
+            userId: owner.user_id,
+            sessionId,
+            type,
+            role,
+            company: company.name,
+            job: owner.job_description,
+          })
+        : null;
+
     const prompt = buildQuestionGenPrompt(
       company,
       role,
       type,
       previousQuestions ?? [],
       resumeRow?.resume_text,
-      owner.job_description
+      owner.job_description,
+      weakSpot
     );
     const questionText = await askAI(prompt, { maxTokens: 400 });
 
@@ -111,8 +126,11 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    if (weakSpot) await markAskedAgain(supabase, weakSpot.id);
+
     return NextResponse.json({
       question,
+      comesBackTo: weakSpot?.company ?? null,
       signature: signText(sessionId, question.prompt_text),
       said: pronounce(question.prompt_text),
       isLast: !isAdmin && count + 1 >= MAX_QUESTIONS,

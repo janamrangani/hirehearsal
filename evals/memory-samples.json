@@ -1,0 +1,346 @@
+{
+  "weakSpots": [
+    {
+      "id": "index",
+      "question": "Why might a query on a large table suddenly become slow?",
+      "gaps": "You didn't mention missing indexes or reading the query plan. Explain how you would confirm the cause."
+    },
+    {
+      "id": "locks",
+      "question": "What happens when two transactions update the same row at once?",
+      "gaps": "You left out row locks and isolation levels, and didn't say how a deadlock is resolved."
+    },
+    {
+      "id": "cache",
+      "question": "How would you reduce repeated work on a page that shows the same data to everyone?",
+      "gaps": "You suggested Redis but never said when stored copies expire or how they are refreshed."
+    },
+    {
+      "id": "queue",
+      "question": "How would you process a million emails without blocking your API?",
+      "gaps": "You didn't explain background workers, retries, or what happens to a message that keeps failing."
+    },
+    {
+      "id": "api",
+      "question": "How would you change a public API without breaking the apps that use it?",
+      "gaps": "You missed versioning and how long you would keep the old one running."
+    },
+    {
+      "id": "deploy",
+      "question": "How do you release a new version with no downtime?",
+      "gaps": "You didn't cover rolling back or sending a small share of traffic to the new version first."
+    },
+    {
+      "id": "alerts",
+      "question": "How do you decide what should wake someone up at night?",
+      "gaps": "You listed tools instead of saying which user-facing symptoms deserve an alert."
+    },
+    {
+      "id": "react",
+      "question": "Why might a list on screen redraw too often, and how would you fix it?",
+      "gaps": "You named useMemo but couldn't say what triggers a render or how you'd measure it."
+    },
+    {
+      "id": "a11y",
+      "question": "How would you make a dropdown menu usable without a mouse?",
+      "gaps": "You forgot keyboard focus and what a screen reader announces."
+    },
+    {
+      "id": "css",
+      "question": "How would you build a layout that works on phones and wide screens?",
+      "gaps": "You relied on fixed widths and didn't mention flexible grids or breakpoints."
+    },
+    {
+      "id": "abtest",
+      "question": "How would you decide if a new checkout page is really better?",
+      "gaps": "You didn't mention sample size or the danger of stopping as soon as it looks good."
+    },
+    {
+      "id": "overfit",
+      "question": "Your model does well in training but badly on new data. Why?",
+      "gaps": "You named overfitting but gave no way to detect it, such as a held-out set, or to reduce it."
+    },
+    {
+      "id": "features",
+      "question": "How would you prepare messy customer data before training a model?",
+      "gaps": "You skipped missing values and how information from the future can leak in."
+    },
+    {
+      "id": "sql_report",
+      "question": "How would you find the top customer in each region from an orders table?",
+      "gaps": "You grouped the rows but didn't know how to rank within each group."
+    },
+    {
+      "id": "dashboard",
+      "question": "A manager says the sales dashboard is wrong. What do you do?",
+      "gaps": "You didn't check the definition of the number or where the data comes from before changing it."
+    },
+    {
+      "id": "threat",
+      "question": "How could an attacker abuse a login form?",
+      "gaps": "You missed guessing attacks at scale and rate limits, and mixed up hashing and encryption."
+    },
+    {
+      "id": "access",
+      "question": "How would you make sure staff only see the data they need?",
+      "gaps": "You didn't mention least privilege or reviewing access when people change teams."
+    },
+    {
+      "id": "dcf",
+      "question": "How would you work out what a company is worth?",
+      "gaps": "You described comparing similar firms but couldn't explain discounting future cash flows."
+    },
+    {
+      "id": "working_cap",
+      "question": "A company is profitable but running out of cash. How?",
+      "gaps": "You didn't connect it to unpaid invoices, stock levels or payment terms."
+    },
+    {
+      "id": "budget",
+      "question": "How would you explain a department going 15 percent over budget?",
+      "gaps": "You didn't split it into price and volume, or say what you'd do next."
+    },
+    {
+      "id": "funnel",
+      "question": "Lots of people visit the site but few sign up. Where do you look?",
+      "gaps": "You guessed at causes and didn't look at each step to find where people leave."
+    },
+    {
+      "id": "seo",
+      "question": "How would you get more visitors from search engines?",
+      "gaps": "You talked about keywords only and skipped page speed, useful content and links."
+    },
+    {
+      "id": "priorities",
+      "question": "You have ten feature requests and room for two. How do you choose?",
+      "gaps": "You picked by gut feeling, with no comparison of user value against effort."
+    },
+    {
+      "id": "schedule",
+      "question": "One late task will push back the whole project. What do you do?",
+      "gaps": "You didn't identify which tasks depend on it or what could be done at the same time."
+    }
+  ],
+  "jobs": [
+    {
+      "set": "tune",
+      "role": "Backend Engineer",
+      "job": "Join our payments team. You will own services in Go and Postgres that handle thousands of orders a minute, keep them quick under load, and work with product to ship features. Competitive pay, hybrid office, dental cover.",
+      "fits": [
+        "index",
+        "locks",
+        "cache",
+        "queue",
+        "api"
+      ]
+    },
+    {
+      "set": "tune",
+      "role": "Data Scientist",
+      "job": "You'll build models that predict which customers are about to leave, and work with marketing on what to do about it. Python, scikit-learn, good communication. We value curiosity and offer 25 days of holiday.",
+      "fits": [
+        "overfit",
+        "features",
+        "abtest"
+      ]
+    },
+    {
+      "set": "tune",
+      "role": "Growth Marketer",
+      "job": "Own our acquisition channels. You will plan campaigns, improve the landing pages, grow organic traffic and report on cost per sign-up. Friendly team, flexible hours.",
+      "fits": [
+        "funnel",
+        "seo",
+        "abtest"
+      ]
+    },
+    {
+      "set": "tune",
+      "role": "Financial Analyst",
+      "job": "Support the M&A team with company valuations, pitch materials and industry research. Strong Excel, long hours at busy times, clear career path.",
+      "fits": [
+        "dcf",
+        "working_cap"
+      ]
+    },
+    {
+      "set": "tune",
+      "role": "Registered Nurse",
+      "job": "Care for patients on a busy surgical ward. Give medication, monitor recovery and support families. Night shifts required. Registration needed.",
+      "fits": []
+    },
+    {
+      "set": "tune",
+      "role": "Head Chef",
+      "job": "Lead a kitchen of eight in a seasonal restaurant. Create menus, control food quality, train junior cooks. Evenings and weekends.",
+      "fits": []
+    },
+    {
+      "set": "tune",
+      "role": "Frontend Developer",
+      "job": "Build the interface of our booking app in TypeScript. You care about smooth interactions and pixel-perfect screens on every device. Remote first.",
+      "fits": [
+        "react",
+        "a11y",
+        "css"
+      ]
+    },
+    {
+      "set": "tune",
+      "role": "Primary School Teacher",
+      "job": "Teach a class of 28 seven-year-olds. Plan lessons in reading, writing and maths, and keep parents informed about progress.",
+      "fits": []
+    },
+    {
+      "set": "test",
+      "role": "Database Administrator",
+      "job": "Look after our Oracle and Postgres systems. Tune slow workloads, plan upgrades, take backups and be the person developers come to about data storage.",
+      "fits": [
+        "index",
+        "locks"
+      ]
+    },
+    {
+      "set": "test",
+      "role": "Site Reliability Engineer",
+      "job": "Keep our platform running around the clock. You'll be on call one week in six, automate releases with Kubernetes, and lead reviews after incidents.",
+      "fits": [
+        "deploy",
+        "alerts"
+      ]
+    },
+    {
+      "set": "test",
+      "role": "Mobile Web Engineer",
+      "job": "Our shoppers are mostly on cheap Android phones. Help us make the store feel instant and easy to use for everyone, including people with disabilities.",
+      "fits": [
+        "react",
+        "a11y",
+        "css",
+        "cache"
+      ]
+    },
+    {
+      "set": "test",
+      "role": "Machine Learning Engineer",
+      "job": "Take models from notebook to production. You will train, evaluate and monitor fraud detection models on billions of events. PyTorch, Spark, strong statistics.",
+      "fits": [
+        "overfit",
+        "features"
+      ]
+    },
+    {
+      "set": "test",
+      "role": "Business Intelligence Analyst",
+      "job": "Turn raw data into reports leaders trust. You'll write a lot of SQL, build Tableau views and chase down numbers that don't match.",
+      "fits": [
+        "sql_report",
+        "dashboard"
+      ]
+    },
+    {
+      "set": "test",
+      "role": "Security Analyst",
+      "job": "Watch for suspicious activity, test our defences, and advise teams on safe design. Knowledge of common web vulnerabilities and identity management needed.",
+      "fits": [
+        "threat",
+        "access"
+      ]
+    },
+    {
+      "set": "test",
+      "role": "Investment Banking Associate",
+      "job": "Build financial models for deals, prepare board papers and manage two analysts. Prior experience in corporate finance is essential.",
+      "fits": [
+        "dcf",
+        "working_cap"
+      ]
+    },
+    {
+      "set": "test",
+      "role": "Finance Business Partner",
+      "job": "Work with the heads of department on monthly spending, explain variances against plan, and forecast cash for the year.",
+      "fits": [
+        "budget",
+        "working_cap"
+      ]
+    },
+    {
+      "set": "test",
+      "role": "Content and Search Manager",
+      "job": "Grow our blog and make sure people find us on Google. Plan articles, brief writers, and fix technical issues that hold pages back.",
+      "fits": [
+        "seo",
+        "funnel"
+      ]
+    },
+    {
+      "set": "test",
+      "role": "Product Manager",
+      "job": "Decide what we build next. You'll talk to customers, set the roadmap, and make hard choices with a small engineering team.",
+      "fits": [
+        "priorities",
+        "abtest",
+        "funnel"
+      ]
+    },
+    {
+      "set": "test",
+      "role": "Construction Project Manager",
+      "job": "Run building sites from groundwork to handover. Coordinate subcontractors, keep the programme on time and manage health and safety.",
+      "fits": [
+        "schedule",
+        "budget"
+      ]
+    },
+    {
+      "set": "test",
+      "role": "Platform Engineer",
+      "job": "Design the event-driven backbone other teams build on. Kafka, asynchronous processing, and stable interfaces for more than 40 internal services.",
+      "fits": [
+        "queue",
+        "api",
+        "deploy"
+      ]
+    },
+    {
+      "set": "test",
+      "role": "Conversion Specialist",
+      "job": "Run experiments across our shop to turn more browsers into buyers. You'll design tests, read the results honestly and share what you learn.",
+      "fits": [
+        "abtest",
+        "funnel"
+      ]
+    },
+    {
+      "set": "test",
+      "role": "Veterinary Assistant",
+      "job": "Help our vets with examinations, hold and calm animals, clean the kennels and talk to worried owners.",
+      "fits": []
+    },
+    {
+      "set": "test",
+      "role": "Electrician",
+      "job": "Install and repair wiring in homes and offices. Read plans, follow safety rules and keep a tidy van. Own tools required.",
+      "fits": []
+    },
+    {
+      "set": "test",
+      "role": "Yoga Instructor",
+      "job": "Teach morning and evening classes for all levels, help students move safely, and build a warm community at our studio.",
+      "fits": []
+    },
+    {
+      "set": "test",
+      "role": "Long-Haul Truck Driver",
+      "job": "Deliver goods across the country on time. Clean licence, good record keeping, and nights away from home.",
+      "fits": []
+    },
+    {
+      "set": "test",
+      "role": "Wedding Florist",
+      "job": "Design bouquets and table displays with couples, order fresh flowers and set up at venues at weekends.",
+      "fits": []
+    }
+  ]
+}

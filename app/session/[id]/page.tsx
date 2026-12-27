@@ -172,6 +172,8 @@ export default function SessionPage({ params, searchParams }: { params: Promise<
   const [question, setQuestion] = useState<Question | null>(null);
   const [previousQuestions, setPreviousQuestions] = useState<string[]>([]);
   const [questionCount, setQuestionCount] = useState(0);
+  // The company in an earlier interview, when this question comes back to a weak spot from it
+  const [comesBackTo, setComesBackTo] = useState<string | null>(null);
   // The interview has no questions left after this one
   const [isLast, setIsLast] = useState(false);
   // Proves to /api/speak that we wrote the question on screen
@@ -230,6 +232,7 @@ export default function SessionPage({ params, searchParams }: { params: Promise<
       if (json.isLast) setIsLast(true);
       if (!res.ok || json.error) throw new Error(json.error ?? "Failed to generate question.");
       setQuestion(json.question);
+      setComesBackTo(json.comesBackTo ?? null);
       setSignature(json.signature);
       setSaid(json.said ?? []);
       setPreviousQuestions((prev) => [...prev, json.question.prompt_text]);
@@ -328,6 +331,8 @@ export default function SessionPage({ params, searchParams }: { params: Promise<
     router.push(`/review/${sessionId}`);
   }
 
+  const weakSpotNote = comesBackTo && `Back to a weak spot from your ${comesBackTo} interview`;
+
   // ── Render ─────────────────────────────────────────────────────────────────
 
   if (video && phase !== "error") {
@@ -340,6 +345,7 @@ export default function SessionPage({ params, searchParams }: { params: Promise<
         initial={initial}
         phase={phase === "loading" ? "connecting" : phase === "select-type" ? "choosing" : phase === "feedback" ? "feedback" : asked ? "answering" : "waiting"}
         waitingFor={phase === "getting-feedback" ? "Ash is scoring your answer" : "Ash is choosing a question"}
+        note={phase === "answering" ? weakSpotNote : null}
         asking={asked ? { sessionId, text: asked, signature, said } : null}
         getHeaders={authHeaders}
         answer={phase === "follow-up" ? followUpAnswer : answer}
@@ -420,6 +426,7 @@ export default function SessionPage({ params, searchParams }: { params: Promise<
       {/* ── Answering ── */}
       {phase === "answering" && question && (
         <div className="my-auto pt-14">
+          {weakSpotNote && <p className={cn("mb-4 text-sm text-primary", question.type !== "coding" && "text-center")}>{weakSpotNote}</p>}
           <h1 className={cn(question.type === "coding" ? "text-xl sm:text-2xl font-medium tracking-[-0.02em] leading-snug" : questionSize(question.prompt_text), "whitespace-pre-line")}>
             {question.prompt_text}
           </h1>

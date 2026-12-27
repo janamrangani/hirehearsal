@@ -2,6 +2,7 @@
 // and a small stand-in for the Supabase client that runs on it.
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
+import { vector } from "@electric-sql/pglite-pgvector";
 
 // What Supabase provides before our own setup runs.
 const SUPABASE = `
@@ -20,7 +21,7 @@ export const readSql = (file: string) =>
 export type Database = Awaited<ReturnType<typeof createDatabase>>;
 
 export async function createDatabase() {
-  const pg = new PGlite();
+  const pg = new PGlite({ extensions: { vector } });
   await pg.exec(SUPABASE);
   await pg.exec(readSql("schema.sql"));
   // This database's clock stops at milliseconds. Real Postgres goes to microseconds, which
@@ -96,7 +97,13 @@ class Query implements PromiseLike<Result> {
   private options: { count?: string; head?: boolean } = {};
   private rows: "many" | "one" | "maybe" = "many";
 
-  constructor(private pg: PGlite, private table: string) {}
+  private pg: PGlite;
+  private table: string;
+
+  constructor(pg: PGlite, table: string) {
+    this.pg = pg;
+    this.table = table;
+  }
 
   select(columns = "*", options: { count?: string; head?: boolean } = {}) {
     this.columns = columns;
@@ -193,6 +200,15 @@ class Query implements PromiseLike<Result> {
 function createClient(pg: PGlite) {
   return {
     from: (table: string) => new Query(pg, table),
+    async rpc(name: string, args: Record<string, unknown>): Promise<Result> {
+      const list = Object.keys(args).map((key, i) => `${key} => $${i + 1}`).join(", ");
+      try {
+        const { rows } = await pg.query(`select * from ${name}(${list})`, Object.values(args));
+        return { data: rows, error: null, count: null };
+      } catch (error) {
+        return { data: null, error, count: null };
+      }
+    },
     auth: {
       async getUser(token: string) {
         const { rows } = await pg.query<{ id: string }>("select id from auth.users where id::text = $1", [token]);

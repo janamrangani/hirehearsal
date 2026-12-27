@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { askAI } from "@/lib/ai";
 import { readFeedback } from "@/lib/feedback";
+import { rememberWeakSpot } from "@/lib/memory";
 import { buildFeedbackPrompt, QUESTION_TYPES } from "@/lib/prompts";
 import { denyUnlessSessionOwner, hasPaidAccess } from "@/lib/auth";
 import { getSupabaseServerClient } from "@/lib/supabase";
@@ -69,6 +70,10 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (insertError) throw insertError;
+
+    if (sessionData) {
+      await rememberWeakSpot(supabase, { userId: sessionData.user_id, questionId, question, score, gaps });
+    }
 
     return NextResponse.json({
       feedback: {

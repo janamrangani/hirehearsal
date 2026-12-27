@@ -11,6 +11,7 @@ export default function PrivacyPage() {
         <div>
           <h2 className="text-lg font-medium mb-2">What we collect</h2>
           <p>We collect your email address when you sign up, your interview session data (questions, answers, feedback), any resume or job description you add, and payment information processed securely through Stripe. We do not store credit card details.</p>
+          <p>Weak answers are remembered so Ash can ask about them again in a later interview. Deleting an interview deletes what was remembered from it.</p>
         </div>
         <div>
           <h2 className="text-lg font-medium mb-2">How we use it</h2>

@@ -18,6 +18,13 @@ describe("instructions to the AI", () => {
     expect(prompt).toContain("- Old question");
   });
 
+  it("asks about an old weak spot in place of a new skill from the job", () => {
+    const prompt = buildQuestionGenPrompt(company, "Engineer", "technical", [], null, "Needs Kafka", { question: "Old?", gaps: "No numbers." });
+    expect(prompt).toContain("What was missing: No numbers.");
+    expect(prompt).toContain("Don't repeat the old question");
+    expect(prompt).not.toContain("Build the question around a specific skill");
+  });
+
   it("never asks for code out loud in a technical question", () => {
     expect(buildQuestionGenPrompt(company, "Engineer", "technical", [])).toContain("Never ask them to write code");
   });

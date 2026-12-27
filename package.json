@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "eval:score": "node --no-warnings evals/label.mts",
-    "eval": "node --no-warnings --env-file=.env.local evals/run.mts"
+    "eval": "node --no-warnings --env-file=.env.local evals/run.mts",
+    "eval:memory": "node --no-warnings --env-file=.env.local evals/memory.mts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-pgvector": "^0.2.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.3.4",
     "autoprefixer": "^10.5.0",

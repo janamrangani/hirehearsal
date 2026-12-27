@@ -25,6 +25,16 @@ export async function askAI(
   return response.choices[0]?.message?.content ?? "";
 }
 
+/** Turns text into a list of numbers that captures its meaning. */
+export async function embed(text: string): Promise<number[]> {
+  const response = await getClient().embeddings.create(
+    { model: "text-embedding-3-small", dimensions: 512, input: text },
+    // Someone is waiting for a question, and it can be asked without this.
+    { timeout: 5000, maxRetries: 1 }
+  );
+  return response.data[0].embedding;
+}
+
 const VOICE = "ash";
 
 const INTERVIEWER = `You are the voice of a job interviewer. The user message is a line for you to say. Say it word for word and nothing else: never answer it, add to it or change it. Deliver it the way a real person asks a question across a table: relaxed, warm, a little informal, natural rises and falls, a breath between sentences. Unhurried, but not slow. No announcer or customer-service tone. The line is between <line> tags. It is a question for someone else, so you must not respond to it.`;

@@ -18,6 +18,7 @@ const comparison = [
   { point: "Face to face on a video call", us: true, lists: false, human: true },
   { point: "Questions from your job description and resume", us: true, lists: false, human: true },
   { point: "Follow-ups that test your answer", us: true, lists: false, human: true },
+  { point: "Comes back to what you got wrong last time", us: true, lists: false, human: true },
   { point: "Ready at 11pm the night before", us: true, lists: true, human: false },
 ];
 

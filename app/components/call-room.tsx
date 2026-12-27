@@ -24,6 +24,8 @@ type Props = {
   waitingFor: string;
   /** What Ash is asking. Null when there is no question. */
   asking: Spoken | null;
+  /** Why Ash is asking this, if there is something to say about it. */
+  note: string | null;
   getHeaders: () => Promise<Record<string, string>>;
   answer: string;
   onAnswer: (text: string) => void;
@@ -93,7 +95,7 @@ function SelfView({ stream, initial, listening, small }: { stream: MediaStream |
 }
 
 /** The whole interview as a full-screen video call. */
-export default function CallRoom({ title, initial, phase, waitingFor, asking, getHeaders, answer, onAnswer, onSubmit, busy, error, editor, feedback, question: scored, turns, isLast, onChoose, onNext, onEnd }: Props) {
+export default function CallRoom({ title, initial, phase, waitingFor, asking, note, getHeaders, answer, onAnswer, onSubmit, busy, error, editor, feedback, question: scored, turns, isLast, onChoose, onNext, onEnd }: Props) {
   const sound = useSyncExternalStore(onSoundChange, getSound, () => null);
   const voice = useVoice(onAnswer);
   const camera = useCamera();
@@ -219,6 +221,7 @@ export default function CallRoom({ title, initial, phase, waitingFor, asking, ge
               {status && <p role="status" className="rounded-full bg-background/80 px-3.5 py-1 text-sm text-center">{status}</p>}
               {answering && captions && !typing && (
                 <div className="max-w-3xl rounded-xl bg-background/85 px-4 py-3 text-base sm:text-lg leading-snug">
+                  {note && <p className="mb-1 text-sm text-zinc-600">{note}</p>}
                   <p><span className="text-primary font-medium">Ash </span>{question}</p>
                   {heard && (
                     <p className="mt-2 pt-2 border-t border-zinc-200 text-zinc-600">
@@ -233,6 +236,7 @@ export default function CallRoom({ title, initial, phase, waitingFor, asking, ge
 
         {editor && (
           <section key="editor" aria-label="Coding question" className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-card p-4 sm:p-6 lg:order-1">
+            {note && <p className="mb-2 text-sm text-primary">{note}</p>}
             <p className="mb-5 text-lg sm:text-xl font-medium tracking-[-0.01em] leading-snug whitespace-pre-line">{question}</p>
             {editor}
             {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
